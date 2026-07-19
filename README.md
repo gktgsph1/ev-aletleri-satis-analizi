@@ -1,76 +1,64 @@
 # Ev Aletleri Satış Analizi
 
-SQL, Python ve Excel kullanarak uçtan uca bir satış verisi analizi: veri
-temizleme, iş sorularını SQL ile cevaplama, Python ile görselleştirme ve
-yönetici özetini formüllü bir Excel raporunda sunma.
+SQL, Python ve Excel kullanarak yaptığım bir satış verisi analizi projesi. Amaç, uçtan uca bir analiz sürecini (veri temizleme → SQL ile sorgulama → Python ile görselleştirme → Excel raporu) göstermek.
 
-> **Not:** Bu projede kullanılan veri seti **sentetik**tir (`data/generate_data.py`
-> ile üretilmiştir), gerçek bir şirketin verisi değildir. Mevsimsellik, kampanya
-> etkisi ve bölgesel dağılım gibi gerçekçi paternler bilinçli olarak eklenmiştir.
+Kullandığım veri seti sentetik — gerçek bir şirket verisi değil, `data/generate_data.py` ile kendim ürettim. Mevsimsellik ve kampanya etkisi gibi gerçekçi paternler bilinçli olarak eklendi (örneğin klima yazın, beyaz eşya Kasım/Ağustos kampanyalarında daha çok satıyor).
 
-## Proje Amacı
-
-Bir ev aletleri şirketinin 2024-2025 satış verisini kullanarak şu soruları
-cevaplamak:
+## Ne sorulara cevap arıyorum
 
 - Hangi ürün en çok ciro getiriyor?
-- Aylara göre satışlarda nasıl bir mevsimsellik / kampanya etkisi var?
-- Hangi bölge ve satış kanalı en performanslı?
-- 2024'ten 2025'e büyüme nasıl gerçekleşti?
+- Satışlarda mevsimsellik ve kampanya etkisi ne kadar görünür?
+- Hangi bölge ve satış kanalı öne çıkıyor?
+- 2024'ten 2025'e ciro nasıl değişti?
 
-## Kullanılan Araçlar
+## Kullandığım araçlar
 
-- **SQL (SQLite)** — Veri sorgulama: `GROUP BY`, `JOIN` mantığı, window
-  function'lar (`RANK`, `LAG`)
-- **Python (pandas, matplotlib)** — Veri temizleme, keşifsel analiz, görselleştirme
-- **Excel (openpyxl)** — Formüllü, biçimlendirilmiş yönetici özeti raporu
+- **SQL (SQLite):** GROUP BY, window function'lar (RANK, LAG) ile sorgular
+- **Python (pandas, matplotlib):** veri temizleme ve görselleştirme
+- **Excel (openpyxl):** formüllü, 4 sekmeli bir özet rapor
 
-## Bulgular (Özet)
+## Bulduğum bazı şeyler
 
-- **En çok ciro getiren ürün:** Buzdolabı (~58,7M TL / 2 yıl)
-- **En yüksek cirolu bölge:** Marmara (toplam cironun ~%29,5'i)
-- **Kampanya etkisi:** Ağustos ve Kasım aylarında ciro belirgin şekilde
-  yükseliyor — yaz kampanyası ve 11.11 dönemleriyle örtüşüyor
-- **Veri kalitesi:** Ham veride 5 tekrarlanan kayıt ve 132 eksik değer tespit
-  edilip temizlendi (bkz. `notebooks/analiz.py`)
+- En çok ciro getiren ürün buzdolabı (~58,7M TL, 2 yıllık toplam)
+- Marmara bölgesi tek başına toplam cironun yaklaşık %30'unu oluşturuyor
+- Ağustos ve Kasım aylarında ciro belirgin şekilde sıçrıyor — kampanya dönemleriyle örtüşüyor
+- Ham veride 5 tekrarlanan kayıt ve 132 eksik değer vardı, bunları `notebooks/analiz.py` içinde temizledim
 
-## Proje Yapısı
+## Örnek görsel
+
+![Aylık Ciro Trendi](outputs/aylik_ciro_trendi.png)
+
+## Klasör yapısı
 
 ```
 ev-aletleri-satis-analizi/
 ├── data/
-│   ├── generate_data.py      # Sentetik veri üretici
-│   └── satis_verisi.csv      # Ham veri (üretilen)
+│   ├── generate_data.py      # sentetik veri üretici
+│   └── satis_verisi.csv
 ├── sql/
-│   ├── load_db.py            # CSV -> SQLite yükleyici
-│   └── analiz_sorgulari.sql  # İş sorularını cevaplayan SQL sorguları
+│   ├── load_db.py            # CSV -> SQLite
+│   └── analiz_sorgulari.sql
 ├── notebooks/
-│   ├── analiz.py             # Veri temizleme + görselleştirme
-│   └── excel_raporu.py       # Excel raporu üretici
+│   ├── analiz.py             # temizleme + görselleştirme
+│   └── excel_raporu.py
 ├── outputs/
-│   ├── *.png                 # Grafikler
-│   └── ev_aletleri_satis_raporu.xlsx  # Yönetici özeti raporu
+│   ├── *.png
+│   └── ev_aletleri_satis_raporu.xlsx
 └── README.md
 ```
 
-## Nasıl Çalıştırılır
+## Çalıştırmak için
 
 ```bash
 pip install pandas numpy matplotlib openpyxl
 
-cd data && python generate_data.py       # 1) Sentetik veriyi üret
-cd ../sql && python load_db.py           # 2) SQLite'a yükle
-cd ../notebooks && python analiz.py      # 3) Temizle + analiz et + grafik üret
-python excel_raporu.py                   # 4) Excel raporunu oluştur
+cd data && python generate_data.py
+cd ../sql && python load_db.py
+cd ../notebooks && python analiz.py
+python excel_raporu.py
 ```
 
-## Varsayımlar ve Sınırlamalar
+## Notlar
 
-- `indirim_orani` eksik olan satışlarda indirim uygulanmadığı varsayılmıştır
-  (gerçek bir projede bu varsayım iş birimiyle teyit edilirdi).
-- Veri sentetik olduğu için bulgular gerçek pazar dinamiklerini yansıtmaz,
-  amaç yöntemi (SQL + Python + Excel iş akışını) göstermektir.
-
-## İletişim
-
-Sorularınız için: *[email adresini buraya ekle]*
+- İndirim oranı eksik olan satışlarda indirim uygulanmadığını varsaydım — gerçek bir projede bunu iş birimiyle teyit ederdim.
+- Veri sentetik olduğu için bulgular gerçek pazar verisini yansıtmıyor, buradaki amaç yöntemi göstermek.
